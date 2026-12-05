@@ -48,3 +48,11 @@ test('HTTP API, filters, comparison coverage and page assets', async t => {
     assert.equal((await get('/api/usage?'+query)).status,400);
   }
 });
+
+test('Netlify function serves the same API', async () => {
+  const {default: handler} = await import('./netlify/functions/usage.mjs');
+  const ok = await handler(new Request('https://example.test/api/usage?service=search'));
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).breakdown[0].service, 'search');
+  assert.equal((await handler(new Request('https://example.test/api/usage?start=2026-10-32'))).status, 400);
+});

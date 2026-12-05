@@ -8,6 +8,8 @@ With Node.js 20 or newer, run `npm start` from this directory. Open http://127.0
 
 Run `npm test` for the normalization, aggregation, HTTP and filter checks.
 
+**Netlify:** the repo deploys as-is. `netlify.toml` publishes the static page, and `netlify/functions/usage.mjs` serves `/api/usage` using the same `query()` from `usage.js` as the local server.
+
 ## Using the page
 
 - **The headline** is the morning finding in one sentence: the service whose error rate rose most week over week, with the change and an estimate of extra failed requests (rate change × last week's traffic). One button focuses the page on it. Notes beside it list the worst overall rate, the biggest improvement, services that can't be compared, and missing data.

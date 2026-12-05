@@ -87,3 +87,18 @@ export function dashboard(data, service, start, end) {
   return {services:data.services, first:data.first, last:data.last, start, end, daily, breakdown,
     summary:totals(rows), missing, issues:data.issues.filter(matches)};
 }
+
+function validDate(s) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+}
+
+// Shared by the local server and the Netlify function, so both validate the same way.
+export function query(data, params) {
+  const service = params.get('service');
+  const start = params.get('start') ?? data.first;
+  const end = params.get('end') ?? data.last;
+  if ((service && !data.services.includes(service)) || !validDate(start) || !validDate(end) ||
+      start < data.first || end > data.last || start > end)
+    return {status: 400, body: {error: 'Choose a known service and dates inside the dataset.'}};
+  return {status: 200, body: dashboard(data, service, start, end)};
+}
