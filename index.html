@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Service Pulse · Operations overview</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
+<body><header><div class="shell brand"><span class="mark" aria-hidden="true">∿</span> Service Pulse <span class="context">Operations workspace</span></div></header>
+<main class="shell"><div class="heading"><div><h1>Operations overview</h1><p id="period">Loading usage data…</p></div>
+<div class="filters"><label>Service<select id="service"><option value="">All services</option></select></label><label>Period<select id="range"><option value="30">Full dataset</option><option value="14">Last 14 days</option><option value="7">Last 7 days</option></select></label></div></div>
+<p id="status" role="status"></p><div id="results" hidden>
+<section class="metrics" aria-label="Selected period totals"><article><h2>Total requests</h2><strong id="requests"></strong><small>Recorded traffic</small></article><article><h2>Error rate</h2><strong id="rate"></strong><small id="errors"></small></article><article><h2>Recorded cost</h2><strong id="cost"></strong><small>USD · available records</small></article></section>
+<section class="trend panel"><div class="chart"><h2>Daily error rate</h2><p>Failed requests as a share of traffic</p><div id="plot"></div></div><aside><h2>Morning signal</h2><h3 id="signal"></h3><p id="detail"></p></aside></section>
+<section class="panel"><div class="sectionhead"><h2>Service breakdown</h2><span>Highest error rate first</span></div><div class="scroll"><table><thead><tr><th>Service</th><th>Requests</th><th>Error rate</th><th>7-day change¹</th><th>Cost (USD)</th></tr></thead><tbody id="rows"></tbody></table></div><p class="foot">¹ Change in error rate versus the previous seven days, in percentage points. Requires two complete weeks within the selection.</p></section>
+<details class="panel"><summary id="quality"></summary><ul id="issues"></ul></details>
+</div></main></body></html>
