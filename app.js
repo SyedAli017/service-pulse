@@ -15,6 +15,11 @@ const trend = c => c == null ? 'na' : c >= .05 ? 'up' : c <= -.05 ? 'down' : 'fl
 const state = Object.fromEntries(new URLSearchParams(location.search));
 let view, serial = 0, intro = true, chartIndex = null;
 
+function syncUrl() {
+  const q = new URLSearchParams(Object.entries(state).filter(([, v]) => v)).toString();
+  history.replaceState(null, '', q ? '?' + q : location.pathname);
+}
+
 async function refresh() {
   const id = ++serial;
   const range = new URLSearchParams();
@@ -35,7 +40,7 @@ async function refresh() {
     render();
     $('status').hidden = true;
     $('results').hidden = false;
-    history.replaceState(null, '', '?' + new URLSearchParams(Object.entries(state).filter(([, v]) => v)));
+    syncUrl();
   } catch (e) {
     if (id !== serial) return;
     showStatus(e.message + ' Change the filters or reset them.');
@@ -368,7 +373,7 @@ $('board').addEventListener('pointerover', e => {
 $('q').oninput = e => {
   if (e.target.value) state.q = e.target.value; else delete state.q;
   renderBoard(view.all);
-  history.replaceState(null, '', '?' + new URLSearchParams(Object.entries(state).filter(([, v]) => v)));
+  syncUrl();
 };
 document.addEventListener('keydown', e => {
   if (e.key === '/' && !e.target.closest('input, select')) { e.preventDefault(); $('q').focus(); }
