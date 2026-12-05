@@ -8,6 +8,13 @@ With Node.js 20 or newer, run `npm start` from this directory. Open http://127.0
 
 Run `npm test` for the normalization, aggregation, HTTP and filter checks.
 
+## Using the page
+
+- **The headline** is the morning finding in one sentence: the service whose error rate rose most week over week, with the change and an estimate of extra failed requests (rate change × last week's traffic). One button focuses the page on it. Notes beside it list the worst overall rate, the biggest improvement, services that can't be compared, and missing data.
+- **The heatmap** shows every service × day in the selection, coloured by error rate, with missing or unusable days hatched. Click a row (or use the service menu) to focus the totals and chart on that service; click again or press Esc to go back. Type in the search box (or press `/`) to narrow rows.
+- **The chart** shows daily error rate over request volume, with the last 7 days shaded. Hover, or focus it and use the arrow keys, to read each day.
+- **Period**: 7 days, 14 days, all 30, or any From/To range. Filters are kept in the URL, so a link reproduces the view.
+
 ## Reading the overview
 
 - Total requests measures traffic represented by the available rows. Error rate is total errors divided by total requests from rows containing both values. This weights each request equally across services.
@@ -29,8 +36,8 @@ The original 241 rows are preserved in `service-usage.json`. The API cleans a co
 
 `server.js` serves static files and `GET /api/usage`. Optional query parameters are `service`, `start`, and `end`, for example `/api/usage?service=search&start=2026-10-17&end=2026-10-30`. Invalid service names and out-of-bounds or reversed dates return HTTP 400.
 
-`usage.js` owns normalization and aggregation. The browser renders one API response per filter change. Node's built-in test runner exercises the data rules and an actual listening HTTP server.
+`usage.js` owns normalization and aggregation. Each service in the response also carries its daily rates (`days`), which feed the heatmap. When a service is focused, the browser makes two requests: all services for the heatmap and headline, one service for the totals and chart. Node's built-in test runner exercises the data rules and an actual listening HTTP server.
 
 ## One thing I would change
 
-For a recurring morning report, I would rank regressions by estimated excess failed requests as well as the change in error rate. Multiplying the rate increase by current traffic would help the lead distinguish a steep rise on a small service from a modest rise affecting many more requests.
+The headline now estimates excess failed requests, but it still ranks regressions by percentage-point change. I would rank by that excess-request estimate instead, so a modest rise on a high-traffic service can outrank a steep rise on a small one. I would also add p95 latency to the heatmap as a second view, since latency regressions are currently invisible on the page.

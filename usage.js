@@ -77,7 +77,11 @@ export function dashboard(data, service, start, end) {
     };
     const previous = windowRate(shift(end,-13), shift(end,-7));
     const recent = windowRate(shift(end,-6), end);
-    return {service:name, ...totals(subset), recent, previous,
+    const days = daily.map(({date}) => {
+      const t = totals(subset.filter(r => r.date === date));
+      return {date, rate: t.rate, requests: t.requests};
+    });
+    return {service:name, ...totals(subset), days, recent, previous,
       change: previous === null || recent === null ? null : recent - previous};
   }).sort((a,b) => (b.rate ?? -1) - (a.rate ?? -1));
   return {services:data.services, first:data.first, last:data.last, start, end, daily, breakdown,

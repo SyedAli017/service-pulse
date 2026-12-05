@@ -42,6 +42,8 @@ test('HTTP API, filters, comparison coverage and page assets', async t => {
   const gap=await (await get('/api/usage?service=web-gateway&start=2026-10-19&end=2026-10-19')).json();
   assert.equal(gap.summary.requests,null);
   assert.equal(gap.missing,1);
+  assert.deepEqual(gap.breakdown[0].days,[{date:'2026-10-19',rate:null,requests:null}]);
+  assert.equal(full.breakdown[0].days.length,30);
   for (const query of ['service=unknown','start=2026-10-32','end=2026-09-30','start=2026-10-22&end=2026-10-21']) {
     assert.equal((await get('/api/usage?'+query)).status,400);
   }

@@ -1,11 +1,95 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Service Pulse · Operations overview</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
-<body><header><div class="shell brand"><span class="mark" aria-hidden="true">∿</span> Service Pulse <span class="context">Operations workspace</span></div></header>
-<main class="shell"><div class="heading"><div><h1>Operations overview</h1><p id="period">Loading usage data…</p></div>
-<div class="filters"><label>Service<select id="service"><option value="">All services</option></select></label><label>Period<select id="range"><option value="30">Full dataset</option><option value="14">Last 14 days</option><option value="7">Last 7 days</option></select></label></div></div>
-<p id="status" role="status"></p><div id="results" hidden>
-<section class="metrics" aria-label="Selected period totals"><article><h2>Total requests</h2><strong id="requests"></strong><small>Recorded traffic</small></article><article><h2>Error rate</h2><strong id="rate"></strong><small id="errors"></small></article><article><h2>Recorded cost</h2><strong id="cost"></strong><small>USD · available records</small></article></section>
-<section class="trend panel"><div class="chart"><h2>Daily error rate</h2><p>Failed requests as a share of traffic</p><div id="plot"></div></div><aside><h2>Morning signal</h2><h3 id="signal"></h3><p id="detail"></p></aside></section>
-<section class="panel"><div class="sectionhead"><h2>Service breakdown</h2><span>Highest error rate first</span></div><div class="scroll"><table><thead><tr><th>Service</th><th>Requests</th><th>Error rate</th><th>7-day change¹</th><th>Cost (USD)</th></tr></thead><tbody id="rows"></tbody></table></div><p class="foot">¹ Change in error rate versus the previous seven days, in percentage points. Requires two complete weeks within the selection.</p></section>
-<details class="panel"><summary id="quality"></summary><ul id="issues"></ul></details>
-</div></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Pulse: morning handover</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body class="loading">
+<header class="bar">
+  <div class="shell bar-inner">
+    <div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 17h7l3-8 5 15 4-11 2 4h7"/></svg><span>Service Pulse</span></div>
+    <form class="controls" id="controls" aria-label="Filters">
+      <label class="field">Service
+        <select id="service"><option value="">All services</option></select>
+      </label>
+      <fieldset class="segmented" aria-label="Quick period">
+        <button type="button" data-days="7">7 days</button>
+        <button type="button" data-days="14">14 days</button>
+        <button type="button" data-days="all">All 30</button>
+      </fieldset>
+      <label class="field">From <input type="date" id="start" required></label>
+      <label class="field">To <input type="date" id="end" required></label>
+    </form>
+  </div>
+</header>
+
+<main class="shell">
+  <div id="status" class="status" role="status" hidden><span id="status-text"></span> <button type="button" id="reset">Reset filters</button></div>
+
+  <div id="results" hidden>
+    <section class="brief" aria-labelledby="headline">
+      <div class="brief-main">
+        <p class="period"><span class="pill" id="pill"></span><span id="period"></span></p>
+        <h1 id="headline"></h1>
+        <p class="detail" id="detail"></p>
+        <button type="button" class="act" id="act" hidden></button>
+      </div>
+      <figure class="proof">
+        <div id="spark"></div>
+        <figcaption id="spark-caption"></figcaption>
+      </figure>
+      <ul class="notes" id="notes" aria-label="Also worth knowing"></ul>
+    </section>
+
+    <section class="board-wrap" aria-labelledby="board-title">
+      <div class="section-head">
+        <div>
+          <h2 id="board-title">Error rate by service and day</h2>
+          <p>Select a row to focus the page on that service. Worst overall rate first.</p>
+        </div>
+        <label class="search"><span class="sr">Find a service</span>
+          <input type="search" id="q" placeholder="Find a service" autocomplete="off"><kbd aria-hidden="true">/</kbd>
+        </label>
+      </div>
+      <div class="board-scroll">
+        <div class="board" id="board"></div>
+      </div>
+      <div class="board-foot">
+        <p id="readout" class="readout" aria-live="polite">Point at a day to read it.</p>
+        <ol class="legend" aria-label="Colour scale">
+          <li><i class="s0"></i>under 0.25%</li><li><i class="s1"></i>0.25–0.5%</li><li><i class="s2"></i>0.5–1%</li><li><i class="s3"></i>1–2%</li><li><i class="s4"></i>2% or more</li><li><i class="none"></i>no usable report</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="vitals" aria-label="Totals for the current selection">
+      <p class="scope" id="scope"></p>
+      <div class="vital"><h2>Requests</h2><strong id="requests"></strong><small id="requests-sub"></small></div>
+      <div class="vital"><h2>Error rate</h2><strong id="rate"></strong><small id="errors"></small></div>
+      <div class="vital"><h2>Known cost</h2><strong id="cost"></strong><small>USD, excluding unusable records</small></div>
+    </section>
+
+    <section class="chart-wrap" aria-labelledby="chart-title">
+      <div class="section-head">
+        <div>
+          <h2 id="chart-title"></h2>
+          <p>Line: error rate. Pale columns: request volume. Use arrow keys on the chart to step through days.</p>
+        </div>
+        <button type="button" class="chip" id="clear" hidden></button>
+      </div>
+      <p class="readout" id="chart-readout" aria-live="polite"></p>
+      <div id="plot" class="plot"></div>
+    </section>
+
+    <details class="quality" id="quality-wrap">
+      <summary id="quality"></summary>
+      <p>The source file is kept as-is. Exact duplicates are counted once, conflicting records for the same service, day and region are left out, and negative costs are treated as unknown.</p>
+      <ul id="issues"></ul>
+    </details>
+  </div>
+</main>
+</body>
+</html>
